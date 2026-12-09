@@ -2,6 +2,7 @@
 # coding: utf-8
 
 
+import click
 import pandas as pd
 from sqlalchemy import create_engine
 from tqdm.auto import tqdm
@@ -31,20 +32,28 @@ parse_dates = [
     "tpep_dropoff_datetime"
 ]
 
-def ingest_data():
+@click.command()
+@click.option("--year", type=int, default=2021, show_default=True)
+@click.option("--month", type=int, default=1, show_default=True)
+@click.option("--pg-user", default="root", show_default=True)
+@click.option("--pg-password", default="root", show_default=True)
+@click.option("--pg-host", default="localhost", show_default=True)
+@click.option("--pg-port", type=int, default=5432, show_default=True)
+@click.option("--pg-db", default="ny_taxi", show_default=True)
+@click.option("--target-table", default="yellow_taxi_data", show_default=True)
+@click.option("--chunk-size", type=int, default=100000, show_default=True)
 
-    year = 2021
-    month = 1
-
-    pg_user = "root"
-    pg_password = "root"
-    pg_host = "localhost"
-    pg_port = 5432
-    pg_db = "ny_taxi"
-    target_table = "yellow_taxi_data"
-
-    chunk_size = 100000
-
+def ingest_data(
+    year,
+    month,
+    pg_user,
+    pg_password,
+    pg_host,
+    pg_port,
+    pg_db,
+    target_table,
+    chunk_size,
+):
     prefix = 'https://github.com/DataTalksClub/nyc-tlc-data/releases/download/yellow/'
     url = prefix + f'yellow_tripdata_{year}-{month:02d}.csv.gz'
     engine = create_engine(f'postgresql+psycopg://{pg_user}:{pg_password}@{pg_host}:{pg_port}/{pg_db}')
@@ -70,5 +79,4 @@ def ingest_data():
                         if_exists='append')
 
 if __name__ == '__main__':
-
     ingest_data()
